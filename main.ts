@@ -29,6 +29,12 @@ if (LINE.length < 1 || LINE.length > 200) {
 if (LINE.trim().length === 0 || LINE.includes("\n") || LINE.endsWith("\n")) {
   throw new Error("entry line must be a single non-blank line with no newline");
 }
+// The sealed scorer reads the file as plain UTF-8 text: reject control
+// characters and stray leading/trailing whitespace, which would read as
+// formatting noise rather than part of the review.
+if (LINE !== LINE.trim() || /[\u0000-\u001F\u007F]/.test(LINE)) {
+  throw new Error("entry line must have no control characters or edge whitespace");
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
